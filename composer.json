@@ -1,0 +1,31 @@
+{
+    "name": "lbcdev/schedule-core",
+    "description": "Núcleo puro de horarios y franjas horarias: rangos, huecos con capacidad y validación de solapes, apoyado en spatie/opening-hours.",
+    "keywords": ["schedule", "opening-hours", "time-slots", "booking", "lbcdev"],
+    "license": "MIT",
+    "type": "library",
+    "authors": [
+        { "name": "LBCDev", "homepage": "https://github.com/LBCDev-Libs" }
+    ],
+    "require": {
+        "php": "^8.2",
+        "spatie/opening-hours": "^4.0"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.18",
+        "phpunit/phpunit": "^11.5 || ^12.0"
+    },
+    "autoload": {
+        "psr-4": { "LBCDev\\ScheduleCore\\": "src/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "LBCDev\\ScheduleCore\\Tests\\": "tests/" }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "lint": "pint --test"
+    },
+    "config": { "sort-packages": true },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
