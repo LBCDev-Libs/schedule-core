@@ -28,6 +28,16 @@ final readonly class WeeklySchedule
         }
 
         $this->days = array_replace(array_fill(1, 7, DaySchedule::closed()), $days);
+        foreach ($this->days as $iso => $day) {
+            $ranges = $day->ranges();
+            $last = $ranges[array_key_last($ranges)] ?? null;
+            $first = $this->days[$iso % 7 + 1]->ranges()[0] ?? null;
+            if ($last && $first && $last->tailMinutes() > $first->startMinute) {
+                throw new InvalidScheduleException('overlap', 'Time ranges overlap across midnight.', [
+                    'ranges' => [$last->toString(), $first->toString()],
+                ]);
+            }
+        }
     }
 
     private static function validateDay(mixed $iso): void
@@ -83,7 +93,7 @@ final readonly class WeeklySchedule
         return $this->openingRange() === null;
     }
 
-    /** @return array{int, int}|null */
+    /** @return array{int, int}|null Rounded owner-day hours, possibly beyond 24. */
     public function openingRange(): ?array
     {
         $start = 1440;

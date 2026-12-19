@@ -59,8 +59,8 @@ final readonly class SlotGenerator
 
                 // Reject nonexistent local starts and intervals distorted by a clock change.
                 $lastSecond = $end->setTimestamp($end->getTimestamp() - 1);
-                if (self::minuteOfDay($start) !== $minute
-                    || self::minuteOfDay($lastSecond) !== $finish - 1
+                if (self::minuteOfDay($start) !== $minute % 1440
+                    || self::minuteOfDay($lastSecond) !== ($finish - 1) % 1440
                     || $end->getTimestamp() - $start->getTimestamp() !== $this->durationMinutes * 60) {
                     continue;
                 }

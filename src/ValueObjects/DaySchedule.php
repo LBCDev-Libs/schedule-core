@@ -68,7 +68,8 @@ final readonly class DaySchedule
         $merged = [];
         foreach ($this->ranges as $range) {
             $last = array_key_last($merged);
-            if ($last !== null && $merged[$last]->touches($range)) {
+            if ($last !== null && $merged[$last]->touches($range)
+                && ($range->endMinute <= 1440 || $range->tailMinutes() < $merged[$last]->startMinute)) {
                 $merged[$last] = new TimeRange($merged[$last]->startMinute, $range->endMinute);
             } else {
                 $merged[] = $range;
