@@ -49,7 +49,8 @@ final class TimeRangeTest extends TestCase
             ['09:00', '24:01', 'invalid_time'],
             ['09:00', "10:00\n", 'invalid_time'],
             ['09:00', '09:00', 'range_order'],
-            ['22:00', '02:00', 'range_order'],
+            ['00:00', '00:00', 'range_order'],
+            ['24:00', '02:00', 'invalid_time'],
         ];
     }
 

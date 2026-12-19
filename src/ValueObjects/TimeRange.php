@@ -8,16 +8,19 @@ use LBCDev\ScheduleCore\Exceptions\InvalidScheduleException;
 
 final readonly class TimeRange
 {
-    public function __construct(public int $startMinute, public int $endMinute)
+    public int $endMinute;
+
+    public function __construct(public int $startMinute, int $endMinute)
     {
-        if (min($startMinute, $endMinute) < 0 || max($startMinute, $endMinute) > 1440) {
-            throw new InvalidScheduleException('invalid_time', 'Minutes must be between 0 and 1440.');
+        if ($startMinute < 0 || $startMinute >= 1440 || $endMinute < 0 || $endMinute > $startMinute + 1440) {
+            throw new InvalidScheduleException('invalid_time', 'Expected a local start and at most 24 hours.');
         }
 
-        // TODO: Support overnight ranges once day ownership and exceptions are defined.
-        if ($startMinute >= $endMinute) {
-            throw new InvalidScheduleException('range_order', 'Start must precede end.');
+        if ($startMinute === $endMinute || ($startMinute > 0 && $endMinute === $startMinute + 1440)) {
+            throw new InvalidScheduleException('range_order', 'Start and end must differ.');
         }
+
+        $this->endMinute = $endMinute < $startMinute ? $endMinute + 1440 : $endMinute;
     }
 
     public static function fromStrings(string $start, string $end): self
@@ -46,7 +49,17 @@ final readonly class TimeRange
 
     public function end(): string
     {
-        return self::format($this->endMinute);
+        return self::format($this->crossesMidnight() ? $this->tailMinutes() : $this->endMinute);
+    }
+
+    public function crossesMidnight(): bool
+    {
+        return $this->endMinute > 1440;
+    }
+
+    public function tailMinutes(): int
+    {
+        return max(0, $this->endMinute - 1440);
     }
 
     public function durationMinutes(): int
